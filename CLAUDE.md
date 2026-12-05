@@ -16,8 +16,8 @@
   a missing scratch server panics the suite. NEVER the live 5432.
 - The generic-vs-specific fold lives ONLY in
   src/application/service/specificity.rs (grep gate).
-- Sole module dependency: backbone-portal v0.2.0. Adding any other module
-  edge reopens a frozen contract — see docs/spec.md §Identity.
+- Module dependencies: backbone-portal and backbone-auditlog only. Adding any
+  other module edge reopens a frozen contract — see docs/spec.md §Identity.
 - The contract of record: docs/spec.md (frozen decisions) + SPEC.md
   (orientation summary). Read both before changing behavior.
 - **MUST** read and follow the target repo's own `CLAUDE.md` when working
