@@ -392,9 +392,9 @@ dependencies = [
 
 [[package]]
 name = "backbone-portal"
-version = "0.12.0"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "96bef831eb61bfd8bb24c9b527fe8f7daeefaf73ec7e6c763821bdc665cc5f8a"
+checksum = "d792494c0770481b6493e9d975f549e1aee9f0c22e79b09094a2887b3eaa6f8f"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -447,9 +447,9 @@ dependencies = [
 
 [[package]]
 name = "backbone-sapiens"
-version = "0.17.0"
+version = "0.19.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ba3839c5d8f89849da5639a732a3c37f8284162d8d638375685ff8b56853884"
+checksum = "2a24d72e801ac448c2db502e1e511ce8831e85ed7a1bbc67621805bc531baa96"
 dependencies = [
  "aes-gcm",
  "anyhow",
@@ -467,6 +467,7 @@ dependencies = [
  "config",
  "futures",
  "hkdf",
+ "hmac",
  "jsonwebtoken",
  "log",
  "md5",
@@ -478,8 +479,10 @@ dependencies = [
  "rust_decimal",
  "serde",
  "serde_json",
+ "sha1",
  "sha2",
  "sqlx",
+ "subtle",
  "thiserror 1.0.69",
  "tokio",
  "tonic",
@@ -496,7 +499,7 @@ dependencies = [
 
 [[package]]
 name = "backbone-website"
-version = "0.13.0"
+version = "0.14.0"
 dependencies = [
  "anyhow",
  "async-trait",
