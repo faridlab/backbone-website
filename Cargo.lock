@@ -260,6 +260,41 @@ dependencies = [
 ]
 
 [[package]]
+name = "backbone-auditlog"
+version = "0.8.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a56fb880d8b99cf3e6f015829e8063c1f0b8e9208d70ee041c2df8aaa83b98cd"
+dependencies = [
+ "anyhow",
+ "async-trait",
+ "axum",
+ "backbone-auth",
+ "backbone-core",
+ "backbone-messaging",
+ "backbone-orm",
+ "chrono",
+ "config",
+ "prost",
+ "prost-types",
+ "rust_decimal",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sqlx",
+ "thiserror 1.0.69",
+ "tokio",
+ "tonic",
+ "tonic-build",
+ "tower 0.4.13",
+ "tower-http 0.5.2",
+ "tracing",
+ "tracing-subscriber",
+ "utoipa",
+ "uuid",
+ "validator",
+]
+
+[[package]]
 name = "backbone-auth"
 version = "3.20.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -399,7 +434,7 @@ dependencies = [
  "anyhow",
  "async-trait",
  "axum",
- "backbone-auditlog",
+ "backbone-auditlog 0.7.0",
  "backbone-auth",
  "backbone-core",
  "backbone-messaging",
@@ -499,12 +534,12 @@ dependencies = [
 
 [[package]]
 name = "backbone-website"
-version = "0.14.0"
+version = "0.15.0"
 dependencies = [
  "anyhow",
  "async-trait",
  "axum",
- "backbone-auditlog",
+ "backbone-auditlog 0.8.0",
  "backbone-auth",
  "backbone-core",
  "backbone-orm",
