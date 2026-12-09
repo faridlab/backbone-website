@@ -12,12 +12,12 @@ pub mod visitor;
 pub mod visitor_track;
 pub mod website;
 pub mod website_member;
+pub mod website_member_role;
 pub mod website_menu_block_kind;
-pub mod website_visibility;
 pub mod website_page_block_kind;
 pub mod website_redirect_type;
+pub mod website_visibility;
 pub mod website_visitor_kind;
-pub mod website_member_role;
 
 // Re-exports
 pub use contact_message::ContactMessage;
@@ -50,12 +50,12 @@ pub use website::WebsiteId;
 pub use website_member::WebsiteMember;
 pub use website_member::WebsiteMemberBuilder;
 pub use website_member::WebsiteMemberId;
+pub use website_member_role::WebsiteMemberRole;
 pub use website_menu_block_kind::WebsiteMenuBlockKind;
-pub use website_visibility::WebsiteVisibility;
 pub use website_page_block_kind::WebsitePageBlockKind;
 pub use website_redirect_type::WebsiteRedirectType;
+pub use website_visibility::WebsiteVisibility;
 pub use website_visitor_kind::WebsiteVisitorKind;
-pub use website_member_role::WebsiteMemberRole;
 
 // ==========================================================================
 // Entity Trait
@@ -84,9 +84,9 @@ pub trait Entity: Debug + Clone {
 
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use uuid::Uuid;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
+use uuid::Uuid;
 
 /// Audit metadata stored as JSONB in the database
 ///
@@ -121,42 +121,44 @@ pub struct AuditMetadata {
 }
 
 impl AuditMetadata {
-    /// Create new audit metadata with created_at set to now
-    pub fn new() -> Self {
+    /// Create new audit metadata created at `now`
+    #[must_use]
+    pub fn new_at(now: DateTime<Utc>) -> Self {
         Self {
-            created_at: Some(Utc::now()),
-            ..Default::default()
+            created_at: Some(now),
+            ..Self::default()
         }
     }
 
-    /// Create with creator ID
-    pub fn with_creator(creator_id: Uuid) -> Self {
+    /// Create audit metadata created by `creator_id` at `now`
+    #[must_use]
+    pub fn with_creator_at(creator_id: Uuid, now: DateTime<Utc>) -> Self {
         Self {
-            created_at: Some(Utc::now()),
+            created_at: Some(now),
             created_by: Some(creator_id),
-            ..Default::default()
+            ..Self::default()
         }
     }
 
-    /// Touch the record (update updated_at)
-    pub fn touch(&mut self) {
-        self.updated_at = Some(Utc::now());
+    /// Touch the record: it was updated at `now`
+    pub fn touch_at(&mut self, now: DateTime<Utc>) {
+        self.updated_at = Some(now);
     }
 
-    /// Touch with updater ID
-    pub fn touch_by(&mut self, updater_id: Uuid) {
-        self.updated_at = Some(Utc::now());
+    /// Touch the record: `updater_id` updated it at `now`
+    pub fn touch_by_at(&mut self, updater_id: Uuid, now: DateTime<Utc>) {
+        self.updated_at = Some(now);
         self.updated_by = Some(updater_id);
     }
 
-    /// Soft delete the record
-    pub fn soft_delete(&mut self) {
-        self.deleted_at = Some(Utc::now());
+    /// Soft delete the record at `now`
+    pub fn soft_delete_at(&mut self, now: DateTime<Utc>) {
+        self.deleted_at = Some(now);
     }
 
-    /// Soft delete with deleter ID
-    pub fn soft_delete_by(&mut self, deleter_id: Uuid) {
-        self.deleted_at = Some(Utc::now());
+    /// Soft delete the record: `deleter_id` deleted it at `now`
+    pub fn soft_delete_by_at(&mut self, deleter_id: Uuid, now: DateTime<Utc>) {
+        self.deleted_at = Some(now);
         self.deleted_by = Some(deleter_id);
     }
 
@@ -167,11 +169,13 @@ impl AuditMetadata {
     }
 
     /// Check if record is deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.deleted_at.is_some()
     }
 
     /// Check if record is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.deleted_at.is_none()
     }

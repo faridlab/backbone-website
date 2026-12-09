@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "website_member_role", rename_all = "snake_case")]
 pub enum WebsiteMemberRole {
+    #[default]
     Member,
     Editor,
 }
@@ -29,13 +28,7 @@ impl FromStr for WebsiteMemberRole {
         match s.to_lowercase().as_str() {
             "member" => Ok(Self::Member),
             "editor" => Ok(Self::Editor),
-            _ => Err(format!("Unknown WebsiteMemberRole variant: {}", s)),
+            _ => Err(format!("Unknown WebsiteMemberRole variant: {s}")),
         }
-    }
-}
-
-impl Default for WebsiteMemberRole {
-    fn default() -> Self {
-        Self::Member
     }
 }

@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::WebsiteMemberRole;
 use super::AuditMetadata;
+use super::WebsiteMemberRole;
 
-/// Strongly-typed ID for WebsiteMember
+/// Strongly-typed ID for `WebsiteMember`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct WebsiteMemberId(pub Uuid);
 
 impl WebsiteMemberId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for WebsiteMemberId {
@@ -31,40 +39,49 @@ impl std::str::FromStr for WebsiteMemberId {
 }
 
 impl From<Uuid> for WebsiteMemberId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<WebsiteMemberId> for Uuid {
-    fn from(id: WebsiteMemberId) -> Self { id.0 }
+    fn from(id: WebsiteMemberId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for WebsiteMemberId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for WebsiteMemberId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WebsiteMember {
     pub id: Uuid,
     pub website_id: Uuid,
     pub portal_user_id: Uuid,
     pub role: WebsiteMemberRole,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl WebsiteMember {
-    /// Create a builder for WebsiteMember
+    /// Create a builder for `WebsiteMember`
+    #[must_use]
     pub fn builder() -> WebsiteMemberBuilder {
         <WebsiteMemberBuilder as Default>::default()
     }
 
-    /// Create a new WebsiteMember with required fields
+    /// Create a new `WebsiteMember` with required fields
+    #[must_use]
     pub fn new(website_id: Uuid, portal_user_id: Uuid, role: WebsiteMemberRole) -> Self {
         Self {
             id: Uuid::new_v4(),
@@ -76,55 +93,64 @@ impl WebsiteMember {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> WebsiteMemberId {
         WebsiteMemberId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Partial Update
@@ -135,19 +161,24 @@ impl WebsiteMember {
         for (key, value) in fields {
             match key.as_str() {
                 "website_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.website_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.website_id = v;
+                    }
                 }
                 "portal_user_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.portal_user_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.portal_user_id = v;
+                    }
                 }
                 "role" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.role = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.role = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for WebsiteMember {
@@ -167,17 +198,19 @@ impl backbone_core::PersistentEntity for WebsiteMember {
         &["role"]
     }
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("website_id", "website.websites", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "website_id",
+            "website.websites",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -217,10 +250,10 @@ impl backbone_orm::EntityRepoMeta for WebsiteMember {
     }
 }
 
-/// Builder for WebsiteMember entity
+/// Builder for the `WebsiteMember` entity
 ///
-/// Provides a fluent API for constructing WebsiteMember instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `WebsiteMember` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct WebsiteMemberBuilder {
     website_id: Option<Uuid>,
@@ -229,30 +262,39 @@ pub struct WebsiteMemberBuilder {
 }
 
 impl WebsiteMemberBuilder {
-    /// Set the website_id field (required)
+    /// Set the `website_id` field (required)
+    #[must_use]
     pub fn website_id(mut self, value: Uuid) -> Self {
         self.website_id = Some(value);
         self
     }
 
-    /// Set the portal_user_id field (required)
+    /// Set the `portal_user_id` field (required)
+    #[must_use]
     pub fn portal_user_id(mut self, value: Uuid) -> Self {
         self.portal_user_id = Some(value);
         self
     }
 
-    /// Set the role field (default: `WebsiteMemberRole::default()`)
+    /// Set the `role` field (default: `WebsiteMemberRole::default()`)
+    #[must_use]
     pub fn role(mut self, value: WebsiteMemberRole) -> Self {
         self.role = Some(value);
         self
     }
 
-    /// Build the WebsiteMember entity
+    /// Build the `WebsiteMember` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<WebsiteMember, String> {
-        let website_id = self.website_id.ok_or_else(|| "website_id is required".to_string())?;
-        let portal_user_id = self.portal_user_id.ok_or_else(|| "portal_user_id is required".to_string())?;
+        let website_id = self
+            .website_id
+            .ok_or_else(|| "website_id is required".to_string())?;
+        let portal_user_id = self
+            .portal_user_id
+            .ok_or_else(|| "portal_user_id is required".to_string())?;
 
         Ok(WebsiteMember {
             id: Uuid::new_v4(),

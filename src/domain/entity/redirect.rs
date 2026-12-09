@@ -1,20 +1,28 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
-use super::WebsiteRedirectType;
 use super::AuditMetadata;
+use super::WebsiteRedirectType;
 
-/// Strongly-typed ID for Redirect
+/// Strongly-typed ID for `Redirect`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct RedirectId(pub Uuid);
 
 impl RedirectId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for RedirectId {
@@ -31,23 +39,31 @@ impl std::str::FromStr for RedirectId {
 }
 
 impl From<Uuid> for RedirectId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<RedirectId> for Uuid {
-    fn from(id: RedirectId) -> Self { id.0 }
+    fn from(id: RedirectId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for RedirectId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for RedirectId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Redirect {
     pub id: Uuid,
     pub website_id: Uuid,
@@ -56,17 +72,18 @@ pub struct Redirect {
     pub url_to: Option<String>,
     pub description: Option<String>,
     #[serde(default)]
-    #[sqlx(json)]
     pub metadata: AuditMetadata,
 }
 
 impl Redirect {
-    /// Create a builder for Redirect
+    /// Create a builder for `Redirect`
+    #[must_use]
     pub fn builder() -> RedirectBuilder {
         <RedirectBuilder as Default>::default()
     }
 
-    /// Create a new Redirect with required fields
+    /// Create a new `Redirect` with required fields
+    #[must_use]
     pub fn new(website_id: Uuid, url_from: String, redirect_type: WebsiteRedirectType) -> Self {
         Self {
             id: Uuid::new_v4(),
@@ -80,67 +97,78 @@ impl Redirect {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> RedirectId {
         RedirectId(self.id)
     }
 
     /// Get when this entity was created
+    #[must_use]
     pub fn created_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.created_at.as_ref()
     }
 
     /// Get when this entity was last updated
+    #[must_use]
     pub fn updated_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.updated_at.as_ref()
     }
 
     /// Check if this entity is soft deleted
+    #[must_use]
     pub fn is_deleted(&self) -> bool {
         self.metadata.deleted_at.is_some()
     }
 
     /// Check if this entity is active (not deleted)
+    #[must_use]
     pub fn is_active(&self) -> bool {
         self.metadata.deleted_at.is_none()
     }
 
     /// Get when this entity was deleted
+    #[must_use]
     pub fn deleted_at(&self) -> Option<&DateTime<Utc>> {
         self.metadata.deleted_at.as_ref()
     }
 
     /// Get who created this entity
+    #[must_use]
     pub fn created_by(&self) -> Option<&Uuid> {
         self.metadata.created_by.as_ref()
     }
 
     /// Get who last updated this entity
+    #[must_use]
     pub fn updated_by(&self) -> Option<&Uuid> {
         self.metadata.updated_by.as_ref()
     }
 
     /// Get who deleted this entity
+    #[must_use]
     pub fn deleted_by(&self) -> Option<&Uuid> {
         self.metadata.deleted_by.as_ref()
     }
-
 
     // ==========================================================
     // Fluent Setters (with_* for optional fields)
     // ==========================================================
 
-    /// Set the url_to field (chainable)
+    /// Set the `url_to` field (chainable)
+    #[must_use]
     pub fn with_url_to(mut self, value: String) -> Self {
         self.url_to = Some(value);
         self
     }
 
-    /// Set the description field (chainable)
+    /// Set the `description` field (chainable)
+    #[must_use]
     pub fn with_description(mut self, value: String) -> Self {
         self.description = Some(value);
         self
@@ -155,25 +183,34 @@ impl Redirect {
         for (key, value) in fields {
             match key.as_str() {
                 "website_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.website_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.website_id = v;
+                    }
                 }
                 "url_from" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.url_from = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.url_from = v;
+                    }
                 }
                 "redirect_type" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.redirect_type = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.redirect_type = v;
+                    }
                 }
                 "url_to" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.url_to = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.url_to = v;
+                    }
                 }
                 "description" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.description = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.description = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for Redirect {
@@ -193,17 +230,19 @@ impl backbone_core::PersistentEntity for Redirect {
         &["redirect_type"]
     }
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("website_id", "website.websites", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "website_id",
+            "website.websites",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
@@ -231,7 +270,10 @@ impl backbone_orm::EntityRepoMeta for Redirect {
         let mut m = std::collections::HashMap::new();
         m.insert("id".to_string(), "uuid".to_string());
         m.insert("website_id".to_string(), "uuid".to_string());
-        m.insert("redirect_type".to_string(), "website_redirect_type".to_string());
+        m.insert(
+            "redirect_type".to_string(),
+            "website_redirect_type".to_string(),
+        );
         m
     }
     fn search_fields() -> &'static [&'static str] {
@@ -242,10 +284,10 @@ impl backbone_orm::EntityRepoMeta for Redirect {
     }
 }
 
-/// Builder for Redirect entity
+/// Builder for the `Redirect` entity
 ///
-/// Provides a fluent API for constructing Redirect instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `Redirect` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct RedirectBuilder {
     website_id: Option<Uuid>,
@@ -256,42 +298,53 @@ pub struct RedirectBuilder {
 }
 
 impl RedirectBuilder {
-    /// Set the website_id field (required)
+    /// Set the `website_id` field (required)
+    #[must_use]
     pub fn website_id(mut self, value: Uuid) -> Self {
         self.website_id = Some(value);
         self
     }
 
-    /// Set the url_from field (required)
+    /// Set the `url_from` field (required)
+    #[must_use]
     pub fn url_from(mut self, value: String) -> Self {
         self.url_from = Some(value);
         self
     }
 
-    /// Set the redirect_type field (default: `WebsiteRedirectType::default()`)
+    /// Set the `redirect_type` field (default: `WebsiteRedirectType::default()`)
+    #[must_use]
     pub fn redirect_type(mut self, value: WebsiteRedirectType) -> Self {
         self.redirect_type = Some(value);
         self
     }
 
-    /// Set the url_to field (optional)
+    /// Set the `url_to` field (optional)
+    #[must_use]
     pub fn url_to(mut self, value: String) -> Self {
         self.url_to = Some(value);
         self
     }
 
-    /// Set the description field (optional)
+    /// Set the `description` field (optional)
+    #[must_use]
     pub fn description(mut self, value: String) -> Self {
         self.description = Some(value);
         self
     }
 
-    /// Build the Redirect entity
+    /// Build the `Redirect` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<Redirect, String> {
-        let website_id = self.website_id.ok_or_else(|| "website_id is required".to_string())?;
-        let url_from = self.url_from.ok_or_else(|| "url_from is required".to_string())?;
+        let website_id = self
+            .website_id
+            .ok_or_else(|| "website_id is required".to_string())?;
+        let url_from = self
+            .url_from
+            .ok_or_else(|| "url_from is required".to_string())?;
 
         Ok(Redirect {
             id: Uuid::new_v4(),

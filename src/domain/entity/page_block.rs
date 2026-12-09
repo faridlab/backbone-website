@@ -1,18 +1,26 @@
 use serde::{Deserialize, Serialize};
-use sqlx::FromRow;
 use uuid::Uuid;
 
 use super::WebsitePageBlockKind;
 
-/// Strongly-typed ID for PageBlock
+/// Strongly-typed ID for `PageBlock`
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct PageBlockId(pub Uuid);
 
 impl PageBlockId {
-    pub fn new(id: Uuid) -> Self { Self(id) }
-    pub fn generate() -> Self { Self(Uuid::new_v4()) }
-    pub fn into_inner(self) -> Uuid { self.0 }
+    #[must_use]
+    pub fn new(id: Uuid) -> Self {
+        Self(id)
+    }
+    #[must_use]
+    pub fn generate() -> Self {
+        Self(Uuid::new_v4())
+    }
+    #[must_use]
+    pub fn into_inner(self) -> Uuid {
+        self.0
+    }
 }
 
 impl std::fmt::Display for PageBlockId {
@@ -29,23 +37,31 @@ impl std::str::FromStr for PageBlockId {
 }
 
 impl From<Uuid> for PageBlockId {
-    fn from(id: Uuid) -> Self { Self(id) }
+    fn from(id: Uuid) -> Self {
+        Self(id)
+    }
 }
 
 impl From<PageBlockId> for Uuid {
-    fn from(id: PageBlockId) -> Self { id.0 }
+    fn from(id: PageBlockId) -> Self {
+        id.0
+    }
 }
 
 impl AsRef<Uuid> for PageBlockId {
-    fn as_ref(&self) -> &Uuid { &self.0 }
+    fn as_ref(&self) -> &Uuid {
+        &self.0
+    }
 }
 
 impl std::ops::Deref for PageBlockId {
     type Target = Uuid;
-    fn deref(&self) -> &Self::Target { &self.0 }
+    fn deref(&self) -> &Self::Target {
+        &self.0
+    }
 }
 
-#[derive(Debug, Clone, Serialize, Deserialize, FromRow)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct PageBlock {
     pub id: Uuid,
     pub page_id: Uuid,
@@ -55,13 +71,20 @@ pub struct PageBlock {
 }
 
 impl PageBlock {
-    /// Create a builder for PageBlock
+    /// Create a builder for `PageBlock`
+    #[must_use]
     pub fn builder() -> PageBlockBuilder {
         <PageBlockBuilder as Default>::default()
     }
 
-    /// Create a new PageBlock with required fields
-    pub fn new(page_id: Uuid, kind: WebsitePageBlockKind, position: i32, payload: serde_json::Value) -> Self {
+    /// Create a new `PageBlock` with required fields
+    #[must_use]
+    pub fn new(
+        page_id: Uuid,
+        kind: WebsitePageBlockKind,
+        position: i32,
+        payload: serde_json::Value,
+    ) -> Self {
         Self {
             id: Uuid::new_v4(),
             page_id,
@@ -72,15 +95,16 @@ impl PageBlock {
     }
 
     /// Get the entity's unique identifier
+    #[must_use]
     pub fn id(&self) -> &Uuid {
         &self.id
     }
 
     /// Get a strongly-typed ID for this entity
+    #[must_use]
     pub fn typed_id(&self) -> PageBlockId {
         PageBlockId(self.id)
     }
-
 
     // ==========================================================
     // Partial Update
@@ -91,22 +115,29 @@ impl PageBlock {
         for (key, value) in fields {
             match key.as_str() {
                 "page_id" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.page_id = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.page_id = v;
+                    }
                 }
                 "kind" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.kind = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.kind = v;
+                    }
                 }
                 "position" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.position = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.position = v;
+                    }
                 }
                 "payload" => {
-                    if let Ok(v) = serde_json::from_value(value) { self.payload = v; }
+                    if let Ok(v) = serde_json::from_value(value) {
+                        self.payload = v;
+                    }
                 }
                 _ => {} // ignore unknown fields
             }
         }
     }
-
 }
 
 impl super::Entity for PageBlock {
@@ -123,37 +154,33 @@ impl super::Entity for PageBlock {
 
 impl backbone_core::PersistentEntity for PageBlock {
     fn references() -> &'static [backbone_core::Reference] {
-        const REFERENCES: &[backbone_core::Reference] = &[
-            backbone_core::Reference::new("page_id", "website.pages", "id"),
-        ];
+        const REFERENCES: &[backbone_core::Reference] = &[backbone_core::Reference::new(
+            "page_id",
+            "website.pages",
+            "id",
+        )];
         REFERENCES
     }
     fn entity_id(&self) -> String {
         self.id.to_string()
     }
     fn set_entity_id(&mut self, id: String) {
-        if let Ok(uuid) = uuid::Uuid::parse_str(&id) {
-            self.id = uuid;
+        if let Ok(key) = uuid::Uuid::parse_str(&id) {
+            self.id = key;
         }
     }
     fn created_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
         None
     }
-    fn set_created_at(&mut self, ts: chrono::DateTime<chrono::Utc>) {
-        let _ = ts;
-    }
+    fn set_created_at(&mut self, _ts: chrono::DateTime<chrono::Utc>) {}
     fn updated_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
         None
     }
-    fn set_updated_at(&mut self, ts: chrono::DateTime<chrono::Utc>) {
-        let _ = ts;
-    }
+    fn set_updated_at(&mut self, _ts: chrono::DateTime<chrono::Utc>) {}
     fn deleted_at(&self) -> Option<chrono::DateTime<chrono::Utc>> {
         None
     }
-    fn set_deleted_at(&mut self, ts: Option<chrono::DateTime<chrono::Utc>>) {
-        let _ = ts;
-    }
+    fn set_deleted_at(&mut self, _ts: Option<chrono::DateTime<chrono::Utc>>) {}
 }
 
 impl backbone_orm::EntityRepoMeta for PageBlock {
@@ -172,10 +199,10 @@ impl backbone_orm::EntityRepoMeta for PageBlock {
     }
 }
 
-/// Builder for PageBlock entity
+/// Builder for the `PageBlock` entity
 ///
-/// Provides a fluent API for constructing PageBlock instances.
-/// System fields (id, metadata, timestamps) are auto-initialized.
+/// Provides a fluent API for constructing `PageBlock` instances.
+/// System fields (`id`, `metadata`, timestamps) are auto-initialized.
 #[derive(Debug, Clone, Default)]
 pub struct PageBlockBuilder {
     page_id: Option<Uuid>,
@@ -185,38 +212,50 @@ pub struct PageBlockBuilder {
 }
 
 impl PageBlockBuilder {
-    /// Set the page_id field (required)
+    /// Set the `page_id` field (required)
+    #[must_use]
     pub fn page_id(mut self, value: Uuid) -> Self {
         self.page_id = Some(value);
         self
     }
 
-    /// Set the kind field (required)
+    /// Set the `kind` field (required)
+    #[must_use]
     pub fn kind(mut self, value: WebsitePageBlockKind) -> Self {
         self.kind = Some(value);
         self
     }
 
-    /// Set the position field (required)
+    /// Set the `position` field (required)
+    #[must_use]
     pub fn position(mut self, value: i32) -> Self {
         self.position = Some(value);
         self
     }
 
-    /// Set the payload field (required)
+    /// Set the `payload` field (required)
+    #[must_use]
     pub fn payload(mut self, value: serde_json::Value) -> Self {
         self.payload = Some(value);
         self
     }
 
-    /// Build the PageBlock entity
+    /// Build the `PageBlock` entity
     ///
-    /// Returns Err if any required field without a default is missing.
+    /// # Errors
+    ///
+    /// Returns `Err` if any required field without a default is missing.
     pub fn build(self) -> Result<PageBlock, String> {
-        let page_id = self.page_id.ok_or_else(|| "page_id is required".to_string())?;
+        let page_id = self
+            .page_id
+            .ok_or_else(|| "page_id is required".to_string())?;
         let kind = self.kind.ok_or_else(|| "kind is required".to_string())?;
-        let position = self.position.ok_or_else(|| "position is required".to_string())?;
-        let payload = self.payload.ok_or_else(|| "payload is required".to_string())?;
+        let position = self
+            .position
+            .ok_or_else(|| "position is required".to_string())?;
+        let payload = self
+            .payload
+            .ok_or_else(|| "payload is required".to_string())?;
 
         Ok(PageBlock {
             id: Uuid::new_v4(),

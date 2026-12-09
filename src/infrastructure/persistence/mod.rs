@@ -4,36 +4,37 @@
 //!
 //! Uses backbone-orm's `DatabaseOperations<T>` trait.
 
+mod entity_io;
+
 mod contact_message_repository;
-mod menu_repository;
 mod menu_block_repository;
-mod page_repository;
+mod menu_repository;
 mod page_block_repository;
+mod page_repository;
 mod redirect_repository;
 mod visitor_repository;
 mod visitor_track_repository;
-mod website_repository;
 mod website_member_repository;
+mod website_repository;
 
 // Custom persistence modules
 
 // Re-exports
 pub use contact_message_repository::ContactMessageRepository;
-pub use menu_repository::MenuRepository;
 pub use menu_block_repository::MenuBlockRepository;
-pub use page_repository::PageRepository;
+pub use menu_repository::MenuRepository;
 pub use page_block_repository::PageBlockRepository;
+pub use page_repository::PageRepository;
 pub use redirect_repository::RedirectRepository;
 pub use visitor_repository::VisitorRepository;
 pub use visitor_track_repository::VisitorTrackRepository;
-pub use website_repository::WebsiteRepository;
 pub use website_member_repository::WebsiteMemberRepository;
+pub use website_repository::WebsiteRepository;
 
 // Re-export backbone-orm types
 pub use backbone_orm::repository::{
-    DatabaseOperations, PostgresRepository,
-    PaginationParams, PaginationInfo, PaginatedResult,
-    FilterParams, FilterCondition, SortParams, SortDirection,
+    DatabaseOperations, FilterCondition, FilterParams, PaginatedResult, PaginationInfo,
+    PaginationParams, PostgresRepository, SortDirection, SortParams,
 };
 
 // Re-export custom persistence types

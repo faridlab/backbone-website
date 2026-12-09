@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "website_page_block_kind", rename_all = "snake_case")]
 pub enum WebsitePageBlockKind {
+    #[default]
     Heading,
     RichText,
     Image,
@@ -38,13 +37,7 @@ impl FromStr for WebsitePageBlockKind {
             "image" => Ok(Self::Image),
             "cta" => Ok(Self::Cta),
             "spacer" => Ok(Self::Spacer),
-            _ => Err(format!("Unknown WebsitePageBlockKind variant: {}", s)),
+            _ => Err(format!("Unknown WebsitePageBlockKind variant: {s}")),
         }
-    }
-}
-
-impl Default for WebsitePageBlockKind {
-    fn default() -> Self {
-        Self::Heading
     }
 }
