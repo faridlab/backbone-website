@@ -138,7 +138,13 @@ impl WebsiteSurface for PgWebsiteSurface {
         website_id: Uuid,
         url: &str,
     ) -> Option<MatcherRedirectAnswer> {
-        self.redirects.answer(website_id, url).await.ok().flatten()
+        // A failed lookup serves the page without a redirect, and is logged.
+        self.redirects
+            .answer(website_id, url)
+            .await
+            .inspect_err(|err| tracing::warn!(error = %err, %website_id, "redirect lookup failed"))
+            .ok()
+            .flatten()
     }
 
     async fn record_redirect(

@@ -409,13 +409,23 @@ impl IntakeEngine {
         let outcome = match D::persist(&mut tx, website.id, payload).await {
             Ok(o) => o,
             Err(e) => {
-                let _ = sqlx::query(&format!("ROLLBACK TO SAVEPOINT {savepoint}"))
+                // Unwinding after a refused write: the refusal is the error the caller
+                // gets, so an unwind failure is logged, not returned in its place.
+                if let Err(err) = sqlx::query(&format!("ROLLBACK TO SAVEPOINT {savepoint}"))
                     .execute(&mut *tx)
-                    .await;
-                let _ = sqlx::query(&format!("RELEASE SAVEPOINT {savepoint}"))
+                    .await
+                {
+                    tracing::warn!(error = %err, verb = D::NAME, "intake savepoint rollback failed");
+                }
+                if let Err(err) = sqlx::query(&format!("RELEASE SAVEPOINT {savepoint}"))
                     .execute(&mut *tx)
-                    .await;
-                let _ = tx.rollback().await;
+                    .await
+                {
+                    tracing::warn!(error = %err, verb = D::NAME, "intake savepoint release failed");
+                }
+                if let Err(err) = tx.rollback().await {
+                    tracing::warn!(error = %err, verb = D::NAME, "intake transaction rollback failed");
+                }
                 record_audit_on_pool(
                     &self.rpool(),
                     "intake_refused",
@@ -455,13 +465,20 @@ impl IntakeEngine {
                 if let Some(id) = outcome.subject_id {
                     let mut tx = self.rpool().begin().await?;
                     crate::infrastructure::persistence::relay_ambient_scope(&mut tx).await?;
-                    let _ = sqlx::query(
+                    // The message is already durable and the officer notified; failing the
+                    // request now would invite a duplicate submission, so a lost flag is
+                    // logged instead.
+                    if let Err(err) = sqlx::query(
                         "UPDATE website.contact_messages SET notified = TRUE WHERE id = $1",
                     )
                     .bind(id)
                     .execute(&mut *tx)
-                    .await;
-                    let _ = tx.commit().await;
+                    .await
+                    {
+                        tracing::warn!(error = %err, contact_message_id = %id, "notified flag not set");
+                    } else if let Err(err) = tx.commit().await {
+                        tracing::warn!(error = %err, contact_message_id = %id, "notified flag not committed");
+                    }
                 }
             }
         }

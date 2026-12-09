@@ -440,7 +440,7 @@ async fn patch_page(
     for field in PUBLISH_FENCED_FIELDS {
         if raw.get(*field).is_some() {
             let refusal = WebsiteError::FieldNotPatchable { field, verb: "publish/unpublish" };
-            let _ = crate::application::service::website_service::record_audit_on_pool(
+            if let Err(err) = crate::application::service::website_service::record_audit_on_pool(
                 &state.rpool(),
                 "publish_refused",
                 actor,
@@ -448,7 +448,11 @@ async fn patch_page(
                 Some(id),
                 Some(json!({ "attempted_field": field, "via": "generic_patch" })),
             )
-            .await;
+            .await
+            {
+                // The refusal is the answer; a lost audit row must not replace it.
+                tracing::warn!(error = %err, page_id = %id, "publish_refused audit row not written");
+            }
             return err_response(refusal);
         }
     }
@@ -854,7 +858,7 @@ async fn sweep_visitors(
         .unwrap_or(DEFAULT_GC_BATCH);
     match sweep_partnerless_visitors(&state.rpool(), retention, batch).await {
         Ok(summary) => {
-            let _ = crate::application::service::website_service::record_audit_on_pool(
+            if let Err(err) = crate::application::service::website_service::record_audit_on_pool(
                 &state.rpool(),
                 "visitor_gc_swept",
                 actor,
@@ -862,7 +866,11 @@ async fn sweep_visitors(
                 None,
                 Some(json!({ "swept": summary.swept, "batches": summary.batches, "origin": "manual" })),
             )
-            .await;
+            .await
+            {
+                // The sweep already ran; a lost audit row must not report it as failed.
+                tracing::warn!(error = %err, "visitor_gc_swept audit row not written");
+            }
             (axum::http::StatusCode::OK, Json(json!({ "swept": summary.swept, "batches": summary.batches })))
                 .into_response()
         }
