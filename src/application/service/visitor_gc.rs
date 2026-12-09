@@ -12,7 +12,7 @@ use sqlx::PgPool;
 use tracing::info;
 
 use super::website_error::WebsiteError;
-use super::website_service::{record_audit_on_pool, record_audit, ActorRef};
+use super::website_service::{record_audit_on_pool, ActorRef};
 
 /// The GC verb's progress report.
 #[derive(Debug, Clone, Copy, Default, serde::Serialize)]

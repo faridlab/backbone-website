@@ -33,7 +33,7 @@ use uuid::Uuid;
 
 use super::notifier_port::IntakeNotifier;
 use super::website_error::WebsiteError;
-use super::website_service::{record_audit_on_pool, record_audit, ActorRef, WebsiteView};
+use super::website_service::{record_audit_on_pool, ActorRef, WebsiteView};
 
 /// One declared intake verb. Downstream consumers (blog comments, lead
 /// capture, event registration funnels) declare their own

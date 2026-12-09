@@ -7,7 +7,10 @@ pub mod repositories;
 pub mod services;
 
 // Re-export commonly used types
-pub use repositories::*;
-pub use services::*;
 pub use entity::*;
-
+pub use repositories::*;
+#[allow(
+    unused_imports,
+    reason = "the hand-written domain services mounted in services/mod.rs may export nothing"
+)]
+pub use services::*;

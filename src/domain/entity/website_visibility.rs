@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "website_visibility", rename_all = "snake_case")]
 pub enum WebsiteVisibility {
+    #[default]
     Public,
     Connected,
     Restricted,
@@ -32,13 +31,7 @@ impl FromStr for WebsiteVisibility {
             "public" => Ok(Self::Public),
             "connected" => Ok(Self::Connected),
             "restricted" => Ok(Self::Restricted),
-            _ => Err(format!("Unknown WebsiteVisibility variant: {}", s)),
+            _ => Err(format!("Unknown WebsiteVisibility variant: {s}")),
         }
-    }
-}
-
-impl Default for WebsiteVisibility {
-    fn default() -> Self {
-        Self::Public
     }
 }

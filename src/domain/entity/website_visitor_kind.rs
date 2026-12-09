@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "website_visitor_kind", rename_all = "snake_case")]
 pub enum WebsiteVisitorKind {
+    #[default]
     Anonymous,
     Identified,
 }
@@ -29,13 +28,7 @@ impl FromStr for WebsiteVisitorKind {
         match s.to_lowercase().as_str() {
             "anonymous" => Ok(Self::Anonymous),
             "identified" => Ok(Self::Identified),
-            _ => Err(format!("Unknown WebsiteVisitorKind variant: {}", s)),
+            _ => Err(format!("Unknown WebsiteVisitorKind variant: {s}")),
         }
-    }
-}
-
-impl Default for WebsiteVisitorKind {
-    fn default() -> Self {
-        Self::Anonymous
     }
 }

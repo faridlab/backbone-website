@@ -1,14 +1,13 @@
 use serde::{Deserialize, Serialize};
-use sqlx::Type;
 use std::str::FromStr;
 #[cfg(feature = "openapi")]
 use utoipa::ToSchema;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Type)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, Default)]
 #[cfg_attr(feature = "openapi", derive(ToSchema))]
 #[serde(rename_all = "snake_case")]
-#[sqlx(type_name = "website_menu_block_kind", rename_all = "snake_case")]
 pub enum WebsiteMenuBlockKind {
+    #[default]
     Link,
     LinkGroup,
     Highlight,
@@ -32,13 +31,7 @@ impl FromStr for WebsiteMenuBlockKind {
             "link" => Ok(Self::Link),
             "link_group" => Ok(Self::LinkGroup),
             "highlight" => Ok(Self::Highlight),
-            _ => Err(format!("Unknown WebsiteMenuBlockKind variant: {}", s)),
+            _ => Err(format!("Unknown WebsiteMenuBlockKind variant: {s}")),
         }
-    }
-}
-
-impl Default for WebsiteMenuBlockKind {
-    fn default() -> Self {
-        Self::Link
     }
 }

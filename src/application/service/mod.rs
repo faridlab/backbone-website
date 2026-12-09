@@ -8,53 +8,55 @@ pub mod error;
 pub use error::{ServiceError, ServiceResult};
 
 pub mod contact_message_service;
-pub mod menu_service;
 pub mod menu_block_service;
-pub mod page_service;
+pub mod menu_service;
 pub mod page_block_service;
+pub mod page_service;
 pub mod redirect_service;
 pub mod visitor_service;
 pub mod visitor_track_service;
-pub mod website_service;
 pub mod website_member_service;
+pub mod website_service;
 
-
+pub use contact_message_service::ContactMessageRowRules;
 pub use contact_message_service::ContactMessageService;
-pub use menu_service::MenuService;
 pub use menu_block_service::MenuBlockService;
-pub use page_service::PageService;
+pub use menu_service::MenuService;
 pub use page_block_service::PageBlockService;
+pub use page_service::PageService;
 pub use redirect_service::RedirectService;
 pub use visitor_service::VisitorService;
 pub use visitor_track_service::VisitorTrackService;
-pub use website_service::WebsiteService;
 pub use website_member_service::WebsiteMemberService;
-pub use contact_message_service::ContactMessageRowRules;
+pub use website_service::WebsiteService;
 pub mod menu_row_rules;
-pub use menu_row_rules::MenuRowRules;
 pub use menu_block_service::MenuBlockRowRules;
+pub use menu_row_rules::MenuRowRules;
 pub mod page_row_rules;
-pub use page_row_rules::PageRowRules;
 pub use page_block_service::PageBlockRowRules;
+pub use page_row_rules::PageRowRules;
 pub mod redirect_row_rules;
 pub use redirect_row_rules::RedirectRowRules;
 pub mod visitor_row_rules;
 pub use visitor_row_rules::VisitorRowRules;
 pub use visitor_track_service::VisitorTrackRowRules;
 pub mod website_row_rules;
-pub use website_row_rules::WebsiteRowRules;
 pub use website_member_service::WebsiteMemberRowRules;
+pub use website_row_rules::WebsiteRowRules;
 
 /// A `ContactMessageService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_contact_message_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::ContactMessageRepository>,
 ) -> ContactMessageService {
-    ContactMessageService::with_repository(repository).with_guard(std::sync::Arc::new(ContactMessageRowRules))
+    ContactMessageService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(ContactMessageRowRules))
 }
 
 /// A `MenuService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_menu_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::MenuRepository>,
 ) -> MenuService {
@@ -63,6 +65,7 @@ pub fn build_menu_service(
 
 /// A `MenuBlockService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_menu_block_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::MenuBlockRepository>,
 ) -> MenuBlockService {
@@ -71,6 +74,7 @@ pub fn build_menu_block_service(
 
 /// A `PageService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_page_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::PageRepository>,
 ) -> PageService {
@@ -79,6 +83,7 @@ pub fn build_page_service(
 
 /// A `PageBlockService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_page_block_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::PageBlockRepository>,
 ) -> PageBlockService {
@@ -87,6 +92,7 @@ pub fn build_page_block_service(
 
 /// A `RedirectService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_redirect_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::RedirectRepository>,
 ) -> RedirectService {
@@ -95,6 +101,7 @@ pub fn build_redirect_service(
 
 /// A `VisitorService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_visitor_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::VisitorRepository>,
 ) -> VisitorService {
@@ -103,14 +110,17 @@ pub fn build_visitor_service(
 
 /// A `VisitorTrackService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_visitor_track_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::VisitorTrackRepository>,
 ) -> VisitorTrackService {
-    VisitorTrackService::with_repository(repository).with_guard(std::sync::Arc::new(VisitorTrackRowRules))
+    VisitorTrackService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(VisitorTrackRowRules))
 }
 
 /// A `WebsiteService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_website_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::WebsiteRepository>,
 ) -> WebsiteService {
@@ -119,10 +129,12 @@ pub fn build_website_service(
 
 /// A `WebsiteMemberService` over `repository` with its write guard attached: the way to build it, so its writes are
 /// served only with the rules the schema declares.
+#[must_use]
 pub fn build_website_member_service(
     repository: std::sync::Arc<crate::infrastructure::persistence::WebsiteMemberRepository>,
 ) -> WebsiteMemberService {
-    WebsiteMemberService::with_repository(repository).with_guard(std::sync::Arc::new(WebsiteMemberRowRules))
+    WebsiteMemberService::with_repository(repository)
+        .with_guard(std::sync::Arc::new(WebsiteMemberRowRules))
 }
 
 // This directory's extension (hand-written; ADR-0031).
